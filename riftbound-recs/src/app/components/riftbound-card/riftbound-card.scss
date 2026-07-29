@@ -1,0 +1,170 @@
+:host {
+  display: block;
+}
+
+.card-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  background: rgba(9, 14, 30, 0.95);
+  border: 1px solid rgba(143, 157, 255, 0.24);
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 12px 30px rgba(2, 6, 20, 0.22);
+}
+
+.card-shell.is-selected {
+  border-color: rgba(255, 209, 92, 0.9);
+  box-shadow: 0 0 0 2px rgba(255, 209, 92, 0.55), 0 0 20px rgba(255, 209, 92, 0.35);
+}
+
+.card-shell--compact {
+  gap: 0.5rem;
+  padding: 0.5rem;
+  height: 100%;
+}
+
+.card-shell--compact .card-image {
+  border-radius: 0.55rem;
+}
+
+.compact-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.compact-name {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f8f7ff;
+}
+
+.compact-cost {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: rgba(126, 144, 255, 0.28);
+  border: 1px solid rgba(143, 157, 255, 0.45);
+  color: #dfe4ff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.card-shell.hide-text {
+  gap: 0;
+
+  &:focus-visible {
+    outline: 2px solid rgba(143, 157, 255, 0.7);
+    outline-offset: 2px;
+  }
+
+  .card-body {
+    position: absolute;
+    inset: 0;
+    margin: 1rem;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    justify-content: flex-end;
+    background: linear-gradient(180deg, rgba(9, 14, 30, 0.15) 0%, rgba(6, 9, 20, 0.94) 45%);
+    border-radius: 0.8rem;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    overflow-y: auto;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  &:hover .card-body,
+  &:focus-within .card-body {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+.card-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(143, 157, 255, 0.2);
+  background: #11192f;
+  transition: opacity 0.2s ease;
+}
+
+.card-image.is-loading {
+  opacity: 0.65;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.mana-pill {
+  display: inline-flex;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(126, 144, 255, 0.2);
+  color: #dfe4ff;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.card-meta {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #8ea3ff;
+}
+
+.card-text {
+  margin: 0;
+  line-height: 1.5;
+  color: #dce2ff;
+}
+
+.keyword-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.keyword-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 205, 96, 0.4);
+  background: rgba(255, 205, 96, 0.16);
+  color: #ffe9b8;
+}

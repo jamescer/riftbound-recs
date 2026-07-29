@@ -1,0 +1,60 @@
+<section class="hero">
+  <div>
+    <p class="eyebrow">Riftbound TCG explorer</p>
+    <h1>Card library</h1>
+    <p class="intro">Search cards by set, type, domain, and mana cost using the Riftbound data package.</p>
+  </div>
+</section>
+
+<section class="filters" aria-label="Card filters">
+  <label class="field">
+    <span>Search</span>
+    <input type="text" placeholder="Name, text, or ability" [value]="searchQuery()" (input)="updateSearch($event)" />
+  </label>
+
+  <label class="field">
+    <span>Card set</span>
+    <select [value]="selectedSet()" (change)="selectedSet.set($any($event.target).value)">
+      @for (set of cardSets; track set) {
+        <option [value]="set">{{ set }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Card type</span>
+    <select [value]="selectedType()" (change)="selectedType.set($any($event.target).value)">
+      @for (type of cardTypes; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Domain</span>
+    <select [value]="selectedDomain()" (change)="selectedDomain.set($any($event.target).value)">
+      @for (domain of cardDomains; track domain) {
+        <option [value]="domain">{{ domain }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Max mana cost</span>
+    <input type="number" min="0" step="1" [value]="maxCost() ?? ''" (input)="updateMaxCost($event)" />
+  </label>
+
+  <button type="button" class="reset-btn" (click)="resetFilters()">Reset</button>
+</section>
+
+<section class="results-bar">
+  <p>{{ filteredCards().length }} of {{ allCards.length }} cards match your filters</p>
+</section>
+
+<section class="card-grid" aria-label="Filtered card results">
+  @for (card of filteredCards(); track card.id) {
+    <app-riftbound-card [card]="card" />
+  } @empty {
+    <p class="empty-state">No cards match those filters yet.</p>
+  }
+</section>

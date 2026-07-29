@@ -1,0 +1,42 @@
+<div class="export-backdrop" (click)="close()">
+  <div class="export-dialog" role="dialog" aria-modal="true" aria-label="Export deck" (click)="$event.stopPropagation()">
+    <header class="export-header">
+      <div>
+        <h2>Export deck</h2>
+        <p class="export-subtitle">{{ deckName() || 'Untitled Deck' }} · {{ cardCount() }} cards</p>
+      </div>
+      <button type="button" class="icon-btn" (click)="close()" aria-label="Close export dialog">✕</button>
+    </header>
+
+    <div class="export-tabs" role="tablist">
+      @for (target of targets; track target.id) {
+        <button
+          type="button"
+          role="tab"
+          class="export-tab"
+          [class.active]="activeTarget() === target.id"
+          (click)="selectTarget(target.id)"
+        >
+          {{ target.label }}
+        </button>
+      }
+    </div>
+
+    <p class="export-hint">
+      @for (target of targets; track target.id) {
+        @if (target.id === activeTarget()) {
+          {{ target.hint }}
+        }
+      }
+    </p>
+
+    <textarea class="export-output" readonly [value]="exportText()"></textarea>
+
+    <footer class="export-actions">
+      <button type="button" class="ghost-btn" (click)="copyToClipboard()">
+        {{ copied() ? 'Copied!' : 'Copy to clipboard' }}
+      </button>
+      <button type="button" class="build-btn" (click)="download()">Download .txt</button>
+    </footer>
+  </div>
+</div>

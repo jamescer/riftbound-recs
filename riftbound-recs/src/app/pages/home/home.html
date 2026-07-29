@@ -1,0 +1,26 @@
+<section class="hero">
+  <p class="eyebrow">Riftbound TCG explorer</p>
+  <h1>Build smarter Riftbound decks</h1>
+  <p class="intro">
+    Search, filter, and browse the full Riftbound card pool to plan your next deck. Data is pulled straight from the
+    <code>riftbound-tools</code> package.
+  </p>
+  <a class="cta" routerLink="/library">Browse the card library</a>
+</section>
+
+<section class="stats" aria-label="Card database stats">
+  <div class="stat">
+    <span class="stat-value">{{ cardCount }}</span>
+    <span class="stat-label">Cards available</span>
+  </div>
+  <div class="stat">
+    <span class="stat-value">{{ setCount }}</span>
+    <span class="stat-label">Sets covered</span>
+  </div>
+</section>
+
+<section class="featured-grid" aria-label="Featured cards">
+  @for (card of featuredCards; track card.id) {
+    <app-riftbound-card [card]="card" />
+  }
+</section>

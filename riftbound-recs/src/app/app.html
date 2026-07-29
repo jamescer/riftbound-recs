@@ -1,0 +1,14 @@
+<div class="page-shell">
+  <nav class="top-nav" aria-label="Primary">
+    <a class="brand" routerLink="/">Riftbound Recs</a>
+    <div class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/library" routerLinkActive="active">Library</a>
+      <a routerLink="/deck-builder" routerLinkActive="active">Deck Builder</a>
+    </div>
+  </nav>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>

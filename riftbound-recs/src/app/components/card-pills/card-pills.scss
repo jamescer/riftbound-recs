@@ -1,0 +1,140 @@
+:host {
+  display: block;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  background: rgba(126, 144, 255, 0.2);
+  color: #dfe4ff;
+}
+
+// Card types
+.pill--type-unit {
+  background: rgba(96, 148, 255, 0.18);
+  border-color: rgba(96, 148, 255, 0.45);
+  color: #bcd4ff;
+}
+
+.pill--type-spell {
+  background: rgba(178, 120, 255, 0.18);
+  border-color: rgba(178, 120, 255, 0.45);
+  color: #ddc4ff;
+}
+
+.pill--type-gear {
+  background: rgba(230, 176, 87, 0.18);
+  border-color: rgba(230, 176, 87, 0.45);
+  color: #f2dcae;
+}
+
+.pill--type-rune {
+  background: rgba(85, 214, 197, 0.18);
+  border-color: rgba(85, 214, 197, 0.45);
+  color: #b6f2e9;
+}
+
+.pill--type-battlefield {
+  background: rgba(112, 201, 108, 0.18);
+  border-color: rgba(112, 201, 108, 0.45);
+  color: #c3edbe;
+}
+
+.pill--type-legend {
+  background: linear-gradient(135deg, rgba(255, 205, 96, 0.28), rgba(255, 122, 199, 0.28));
+  border-color: rgba(255, 205, 96, 0.5);
+  color: #ffe9b8;
+}
+
+// Domains
+.pill--domain-fury {
+  background: rgba(230, 84, 76, 0.18);
+  border-color: rgba(230, 84, 76, 0.45);
+  color: #ffb8b2;
+}
+
+.pill--domain-calm {
+  background: rgba(74, 154, 230, 0.18);
+  border-color: rgba(74, 154, 230, 0.45);
+  color: #b3d8ff;
+}
+
+.pill--domain-mind {
+  background: rgba(163, 106, 230, 0.18);
+  border-color: rgba(163, 106, 230, 0.45);
+  color: #ddc2ff;
+}
+
+.pill--domain-body {
+  background: rgba(94, 189, 100, 0.18);
+  border-color: rgba(94, 189, 100, 0.45);
+  color: #c0edc3;
+}
+
+.pill--domain-chaos {
+  background: rgba(230, 142, 60, 0.18);
+  border-color: rgba(230, 142, 60, 0.45);
+  color: #ffd2a8;
+}
+
+.pill--domain-order {
+  background: rgba(224, 197, 120, 0.18);
+  border-color: rgba(224, 197, 120, 0.45);
+  color: #f2e6bd;
+}
+
+.pill--domain-colorless {
+  background: rgba(160, 168, 190, 0.18);
+  border-color: rgba(160, 168, 190, 0.45);
+  color: #dde1ee;
+}
+
+// Rarities
+.pill--rarity-common {
+  background: rgba(160, 168, 190, 0.15);
+  border-color: rgba(160, 168, 190, 0.35);
+  color: #cfd3e2;
+}
+
+.pill--rarity-uncommon {
+  background: rgba(94, 189, 100, 0.15);
+  border-color: rgba(94, 189, 100, 0.35);
+  color: #bfe9c2;
+}
+
+.pill--rarity-rare {
+  background: rgba(74, 154, 230, 0.15);
+  border-color: rgba(74, 154, 230, 0.35);
+  color: #b3d8ff;
+}
+
+.pill--rarity-epic {
+  background: rgba(178, 120, 255, 0.15);
+  border-color: rgba(178, 120, 255, 0.35);
+  color: #ddc4ff;
+}
+
+.pill--rarity-showcase {
+  background: linear-gradient(135deg, rgba(255, 205, 96, 0.25), rgba(178, 120, 255, 0.25));
+  border-color: rgba(255, 205, 96, 0.5);
+  color: #ffe9b8;
+}
+
+.pill--set {
+  background: rgba(143, 157, 255, 0.15);
+  border-color: rgba(143, 157, 255, 0.35);
+  color: #c5ccff;
+}

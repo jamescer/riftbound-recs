@@ -1,0 +1,24 @@
+{
+  "name": "riftbound-recs",
+  "version": "1.0.0",
+  "description": "A website to recommend cards an d deck statistics based on riftbound",
+  "homepage": "https://github.com/jamescer/riftbound-recs#readme",
+  "bugs": {
+    "url": "https://github.com/jamescer/riftbound-recs/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamescer/riftbound-recs.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm --prefix riftbound-recs run test",
+    "ng": "npm --prefix riftbound-recs run ng",
+    "start": "npm --prefix riftbound-recs run start",
+    "build": "npm --prefix riftbound-recs run build",
+    "watch": "npm --prefix riftbound-recs run watch"
+  }
+}

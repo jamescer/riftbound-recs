@@ -1,0 +1,5 @@
+<div class="pill-row" role="list">
+  @for (pill of pills(); track pill.kind + pill.label) {
+    <span class="pill" [class]="pill.modifierClass" role="listitem">{{ pill.label }}</span>
+  }
+</div>

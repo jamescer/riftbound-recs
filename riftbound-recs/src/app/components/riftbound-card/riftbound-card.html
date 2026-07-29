@@ -1,0 +1,40 @@
+<article
+  class="card-shell"
+  [class.card-shell--compact]="compact()"
+  [class.hide-text]="hideText() && !compact()"
+  [class.is-selected]="selected()"
+  [attr.tabindex]="hideText() && !compact() ? 0 : null"
+>
+  <img
+    class="card-image"
+    [src]="imageSrc()"
+    [alt]="card().name"
+    [class.is-loading]="!imageLoaded()"
+    (load)="onImageLoad()"
+    (error)="onImageError()"
+  />
+
+  @if (compact()) {
+    <div class="compact-footer">
+      <span class="compact-name">{{ card().name }}</span>
+      <span class="compact-cost">{{ card().cost }}</span>
+    </div>
+  } @else {
+    <div class="card-body">
+      <div class="card-header">
+        <h3>{{ card().name }}</h3>
+        <span class="mana-pill">{{ card().cost }} mana</span>
+      </div>
+      <p class="card-meta">{{ card().set ?? 'Unknown set' }} · {{ card().type }} · {{ card().rarity }}</p>
+      <app-card-pills [card]="card()" [showSet]="true" />
+      @if (keywords().length) {
+        <div class="keyword-pills" role="list">
+          @for (keyword of keywords(); track keyword) {
+            <span class="keyword-pill" role="listitem">{{ keyword }}</span>
+          }
+        </div>
+      }
+      <p class="card-text">{{ card().text || card().abilities[0] || 'No card text available.' }}</p>
+    </div>
+  }
+</article>
