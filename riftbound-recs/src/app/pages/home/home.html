@@ -5,7 +5,10 @@
     Search, filter, and browse the full Riftbound card pool to plan your next deck. Data is pulled straight from the
     <code>riftbound-tools</code> package.
   </p>
-  <a class="cta" routerLink="/library">Browse the card library</a>
+  <div class="cta-row">
+    <a class="cta" routerLink="/library">Browse card library</a>
+    <a class="cta cta--secondary" routerLink="/deck-builder">Build a deck</a>
+  </div>
 </section>
 
 <section class="stats" aria-label="Card database stats">
@@ -17,10 +20,26 @@
     <span class="stat-value">{{ setCount }}</span>
     <span class="stat-label">Sets covered</span>
   </div>
+  <div class="stat">
+    <span class="stat-value">{{ domainCount }}</span>
+    <span class="stat-label">Domains</span>
+  </div>
 </section>
 
+<p class="featured-label">One card per domain — click to preview</p>
 <section class="featured-grid" aria-label="Featured cards">
   @for (card of featuredCards; track card.id) {
-    <app-riftbound-card [card]="card" />
+    <button
+      type="button"
+      class="featured-btn"
+      (click)="selectedCard.set(card)"
+      [attr.aria-label]="'View details for ' + card.name"
+    >
+      <app-riftbound-card [card]="card" />
+    </button>
   }
 </section>
+
+@if (selectedCard()) {
+  <app-card-detail-modal [card]="selectedCard()!" (closed)="selectedCard.set(null)" />
+}

@@ -1,0 +1,95 @@
+<div class="modal-backdrop" (click)="close()">
+  <div
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="card().name + ' card details'"
+    (click)="$event.stopPropagation()"
+  >
+    <button class="close-btn" type="button" (click)="close()" aria-label="Close">✕</button>
+
+    <div class="modal-layout">
+      <div class="modal-image-col">
+        <img
+          class="modal-card-img"
+          [src]="imageSrc()"
+          [alt]="card().name"
+          [class.is-loading]="!imageLoaded()"
+          (load)="onImageLoad()"
+          (error)="onImageError()"
+        />
+      </div>
+
+      <div class="modal-detail-col">
+        <div class="modal-header">
+          <h2 class="modal-card-name">{{ card().name }}</h2>
+          <span class="modal-mana">{{ card().cost }} mana</span>
+        </div>
+
+        <app-card-pills [card]="card()" [showSet]="true" />
+
+        @if (card().keywords?.length) {
+          <div class="modal-section">
+            <p class="modal-section-label">Keywords</p>
+            <div class="keyword-pills">
+              @for (kw of card().keywords; track kw) {
+                <span class="keyword-pill">{{ kw }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        @if (card().text) {
+          <div class="modal-section">
+            <p class="modal-section-label">Card text</p>
+            <p class="modal-text">{{ card().text }}</p>
+          </div>
+        }
+
+        @if (hasAbilities()) {
+          <div class="modal-section">
+            <p class="modal-section-label">Abilities</p>
+            <ul class="modal-abilities">
+              @for (ability of card().abilities; track ability) {
+                <li>{{ ability }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (card().tags?.length) {
+          <div class="modal-section modal-tags-section">
+            <p class="modal-section-label">Tags</p>
+            <p class="modal-tags">{{ card().tags?.join(', ') }}</p>
+          </div>
+        }
+
+        @if (showDeckControls()) {
+          <div class="modal-deck-controls">
+            <p class="modal-section-label">Add to deck</p>
+            <div class="modal-stepper">
+              <button
+                type="button"
+                class="modal-stepper-btn"
+                (click)="removeClicked.emit()"
+                [disabled]="quantity() === 0"
+                aria-label="Remove one copy"
+              >−</button>
+              <span class="modal-stepper-count">{{ quantity() }}</span>
+              <button
+                type="button"
+                class="modal-stepper-btn modal-stepper-btn--add"
+                (click)="addClicked.emit()"
+                [disabled]="!canAdd()"
+                aria-label="Add one copy"
+              >+</button>
+              @if (quantity() > 0) {
+                <span class="modal-in-deck-badge">In deck</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

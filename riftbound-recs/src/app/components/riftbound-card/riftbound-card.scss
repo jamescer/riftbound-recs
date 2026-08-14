@@ -2,6 +2,16 @@
   display: block;
 }
 
+/* Domain accent color map */
+.card-shell { --da: rgba(143, 157, 255, 0.24); }
+.card-shell[data-domain="fury"]      { --da: rgba(255, 100, 88, 0.55); }
+.card-shell[data-domain="calm"]      { --da: rgba(80, 170, 255, 0.5); }
+.card-shell[data-domain="mind"]      { --da: rgba(175, 100, 255, 0.5); }
+.card-shell[data-domain="body"]      { --da: rgba(80, 210, 90, 0.5); }
+.card-shell[data-domain="chaos"]     { --da: rgba(255, 155, 60, 0.5); }
+.card-shell[data-domain="order"]     { --da: rgba(230, 210, 100, 0.5); }
+.card-shell[data-domain="colorless"] { --da: rgba(160, 168, 190, 0.35); }
+
 .card-shell {
   position: relative;
   display: flex;
@@ -9,13 +19,16 @@
   gap: 0.9rem;
   background: rgba(9, 14, 30, 0.95);
   border: 1px solid rgba(143, 157, 255, 0.24);
+  border-top: 2px solid var(--da);
   border-radius: 1rem;
   padding: 1rem;
   box-shadow: 0 12px 30px rgba(2, 6, 20, 0.22);
+  transition: border-color 0.2s ease;
 }
 
 .card-shell.is-selected {
   border-color: rgba(255, 209, 92, 0.9);
+  border-top-color: rgba(255, 209, 92, 0.9);
   box-shadow: 0 0 0 2px rgba(255, 209, 92, 0.55), 0 0 20px rgba(255, 209, 92, 0.35);
 }
 

@@ -3,6 +3,7 @@
   [class.card-shell--compact]="compact()"
   [class.hide-text]="hideText() && !compact()"
   [class.is-selected]="selected()"
+  [attr.data-domain]="card().domain?.[0]?.toLowerCase() ?? 'colorless'"
   [attr.tabindex]="hideText() && !compact() ? 0 : null"
 >
   <img

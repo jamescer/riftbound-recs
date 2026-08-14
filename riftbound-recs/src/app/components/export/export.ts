@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, HostListener, input, output, signal } from '@angular/core';
 
 export interface ExportEntry {
   name: string;
@@ -63,6 +63,11 @@ export class ExportComponent {
 
   protected close(): void {
     this.closed.emit();
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.close();
   }
 
   protected async copyToClipboard(): Promise<void> {

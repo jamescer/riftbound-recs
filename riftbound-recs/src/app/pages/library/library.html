@@ -2,14 +2,14 @@
   <div>
     <p class="eyebrow">Riftbound TCG explorer</p>
     <h1>Card library</h1>
-    <p class="intro">Search cards by set, type, domain, and mana cost using the Riftbound data package.</p>
+    <p class="intro">Search, filter, and browse every Riftbound card. Click any card to see full details.</p>
   </div>
 </section>
 
 <section class="filters" aria-label="Card filters">
   <label class="field">
-    <span>Search</span>
-    <input type="text" placeholder="Name, text, or ability" [value]="searchQuery()" (input)="updateSearch($event)" />
+    <span>Search <kbd class="search-hint">/</kbd></span>
+    <input #searchInput type="text" placeholder="Name, text, or ability" [value]="searchQuery()" (input)="updateSearch($event)" />
   </label>
 
   <label class="field">
@@ -31,30 +31,103 @@
   </label>
 
   <label class="field">
-    <span>Domain</span>
-    <select [value]="selectedDomain()" (change)="selectedDomain.set($any($event.target).value)">
-      @for (domain of cardDomains; track domain) {
-        <option [value]="domain">{{ domain }}</option>
+    <span>Rarity</span>
+    <select [value]="selectedRarity()" (change)="selectedRarity.set($any($event.target).value)">
+      @for (rarity of cardRarities; track rarity) {
+        <option [value]="rarity">{{ rarity }}</option>
       }
     </select>
   </label>
 
   <label class="field">
-    <span>Max mana cost</span>
-    <input type="number" min="0" step="1" [value]="maxCost() ?? ''" (input)="updateMaxCost($event)" />
+    <span>Mana cost</span>
+    <div class="cost-range">
+      <input type="number" min="0" step="1" placeholder="Min" [value]="minCost() ?? ''" (input)="updateMinCost($event)" aria-label="Minimum mana cost" />
+      <span class="cost-sep">–</span>
+      <input type="number" min="0" step="1" placeholder="Max" [value]="maxCost() ?? ''" (input)="updateMaxCost($event)" aria-label="Maximum mana cost" />
+    </div>
   </label>
 
-  <button type="button" class="reset-btn" (click)="resetFilters()">Reset</button>
+  <label class="field">
+    <span>Tag / tribe</span>
+    <select [value]="selectedTag()" (change)="selectedTag.set($any($event.target).value)">
+      <option value="All">All tags</option>
+      @for (tag of allTags; track tag) {
+        <option [value]="tag">{{ tag }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Sort by</span>
+    <select [value]="sortBy()" (change)="sortBy.set($any($event.target).value)">
+      @for (opt of sortOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+      }
+    </select>
+  </label>
+
+  <!-- Domain chip filter — spans full width -->
+  <div class="domain-chip-row" role="group" aria-label="Filter by domain">
+    @for (domain of cardDomains; track domain) {
+      <button
+        type="button"
+        class="domain-chip"
+        [class]="domain !== 'All' ? 'domain-chip--' + domain.toLowerCase() : 'domain-chip--all'"
+        [class.active]="selectedDomain() === domain"
+        (click)="selectedDomain.set($any(domain))"
+      >
+        {{ domain }}
+        @if (domainCounts()[domain] !== undefined) {
+          <span class="domain-chip-count">{{ domainCounts()[domain] }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <div class="filter-actions">
+    <label class="alt-art-toggle">
+      <input type="checkbox" [checked]="hideAltArts()" (change)="hideAltArts.set(!hideAltArts())" />
+      Hide alt-arts
+    </label>
+    <button type="button" class="reset-btn" [class.reset-btn--active]="hasActiveFilters()" (click)="resetFilters()">
+      Reset filters@if (hasActiveFilters()) { ✕ }
+    </button>
+    <button type="button" class="random-btn" (click)="openRandomCard()" [disabled]="filteredCards().length === 0">Random card</button>
+  </div>
 </section>
 
 <section class="results-bar">
-  <p>{{ filteredCards().length }} of {{ allCards.length }} cards match your filters</p>
+  <p>
+    {{ filteredCards().length }} card{{ filteredCards().length !== 1 ? 's' : '' }}
+    @if (altArtsHiddenCount() > 0) {
+      <span class="results-alt-arts-note">· {{ altArtsHiddenCount() }} alt-art{{ altArtsHiddenCount() !== 1 ? 's' : '' }} hidden</span>
+    }
+  </p>
 </section>
 
 <section class="card-grid" aria-label="Filtered card results">
   @for (card of filteredCards(); track card.id) {
-    <app-riftbound-card [card]="card" />
+    <button type="button" class="card-btn" (click)="selectCard(card)" [attr.aria-label]="'View details for ' + card.name">
+      <app-riftbound-card [card]="card" />
+    </button>
   } @empty {
-    <p class="empty-state">No cards match those filters yet.</p>
+    <div class="empty-state">
+      <p>No cards match those filters.</p>
+      <button type="button" class="empty-reset-btn" (click)="resetFilters()">Clear all filters</button>
+    </div>
   }
 </section>
+
+@if (selectedCard()) {
+  <app-card-detail-modal [card]="selectedCard()!" (closed)="closeDetail()" />
+}
+
+@if (showScrollTop()) {
+  <button
+    type="button"
+    class="scroll-top-btn"
+    (click)="scrollToTop()"
+    aria-label="Scroll to top"
+  >↑</button>
+}

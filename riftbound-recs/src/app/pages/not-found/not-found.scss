@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5rem 1rem;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #7e90ff, #5865ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.message {
+  margin: 0;
+  color: #afbbff;
+  max-width: 480px;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.primary-btn,
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.4rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.92rem;
+  transition: filter 0.12s, background 0.12s;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #7e90ff, #5865ff);
+  color: #050816;
+  box-shadow: 0 12px 30px rgba(88, 101, 255, 0.3);
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+}
+
+.secondary-btn {
+  background: rgba(126, 144, 255, 0.12);
+  border: 1px solid rgba(126, 144, 255, 0.4);
+  color: #c5ccff;
+}
+
+.secondary-btn:hover {
+  background: rgba(126, 144, 255, 0.22);
+}

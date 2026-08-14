@@ -1,7 +1,40 @@
 <section class="hero">
-  <h1>Deck builder</h1>
-  <p class="intro">Choose a Legend, build within its domains, then export to your favorite site.</p>
+  <div class="hero-row">
+    <div>
+      <h1>Deck builder</h1>
+      <p class="intro">Choose a Legend, build within its domains, then export to your favorite site.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="ghost-btn" (click)="toggleSavedDecks()">
+        My decks ({{ savedDecks().length }})
+      </button>
+      <button type="button" class="ghost-btn save-btn" (click)="saveDeck()" [disabled]="!legendId() && mainDeckCount() === 0">
+        {{ justSaved() ? 'Saved ✓' : 'Save snapshot' }}
+      </button>
+    </div>
+  </div>
 </section>
+
+@if (showSavedDecks()) {
+  <section class="saved-decks-panel" aria-label="Saved deck snapshots">
+    @if (savedDecks().length === 0) {
+      <p class="empty-state">No saved decks yet. Use "Save snapshot" to store your current deck.</p>
+    } @else {
+      @for (deck of savedDecks(); track deck.id) {
+        <div class="saved-deck-row">
+          <div class="saved-deck-info">
+            <span class="saved-deck-name">{{ deck.name }}</span>
+            <span class="saved-deck-meta">{{ deck.format }} · {{ formatSavedDate(deck.savedAt) }}</span>
+          </div>
+          <div class="saved-deck-actions">
+            <button type="button" class="ghost-btn" (click)="loadDeck(deck)">Load</button>
+            <button type="button" class="danger-icon-btn" (click)="deleteSavedDeck(deck.id)" aria-label="Delete {{ deck.name }}">✕</button>
+          </div>
+        </div>
+      }
+    }
+  </section>
+}
 
 <section class="toolbar" aria-label="Deck settings">
   <label class="field field--tight">
@@ -60,13 +93,32 @@
       <span class="col-hint">{{ rules().legendRequired ? 'Required' : 'Optional' }}</span>
     </div>
 
-    <input
-      type="text"
-      class="legend-search"
-      placeholder="Search Legends by name…"
-      [value]="legendSearchQuery()"
-      (input)="updateLegendSearch($event)"
-    />
+    <div class="legend-filter-row">
+      <input
+        type="text"
+        class="legend-search"
+        placeholder="Search Legends by name…"
+        [value]="legendSearchQuery()"
+        (input)="updateLegendSearch($event)"
+      />
+      <div class="legend-domain-chips" role="group" aria-label="Filter by domain">
+        <button
+          type="button"
+          class="legend-domain-chip"
+          [class.active]="legendDomainFilter() === 'All'"
+          (click)="legendDomainFilter.set('All')"
+        >All</button>
+        @for (domain of allDomains; track domain) {
+          <button
+            type="button"
+            class="legend-domain-chip"
+            [class]="'legend-domain-chip--' + domain.toLowerCase()"
+            [class.active]="legendDomainFilter() === domain"
+            (click)="legendDomainFilter.set(domain)"
+          >{{ domain }}</button>
+        }
+      </div>
+    </div>
 
     <div class="legend-grid">
       @for (legend of filteredLegendOptions(); track legend.id) {
@@ -154,8 +206,9 @@
 
     <div class="pool-filters">
       <input
+        #poolSearchInput
         type="text"
-        placeholder="Search name, text, or ability"
+        placeholder="Search name, text, or ability — press /"
         [value]="cardSearchQuery()"
         (input)="updateSearch($event)"
       />
@@ -168,26 +221,78 @@
         <input type="checkbox" [checked]="onlyLegalCards()" (change)="toggleOnlyLegal()" />
         Domain-legal only
       </label>
+      <button
+        type="button"
+        class="pool-view-toggle"
+        (click)="togglePoolView()"
+        [attr.aria-label]="poolView() === 'grid' ? 'Switch to list view' : 'Switch to grid view'"
+      >{{ poolView() === 'grid' ? '☰ List' : '⊞ Grid' }}</button>
     </div>
 
-    <div class="card-tile-grid card-pool-grid">
-      @for (card of mainDeckPool(); track card.id) {
-        <div class="pool-tile" [class.in-deck]="cardQuantity(card.id) > 0">
-          <app-riftbound-card [card]="card" [compact]="true" />
-          <div class="stepper">
-            <button type="button" (click)="removeCard(card.id)" [disabled]="cardQuantity(card.id) === 0">−</button>
-            <span>{{ cardQuantity(card.id) }}</span>
-            <button type="button" (click)="addCard(card)" [disabled]="!canAddCard(card.id)">+</button>
-          </div>
-        </div>
-      } @empty {
-        <p class="empty-state">No cards match those filters.</p>
+    <div class="pool-domain-filter" role="group" aria-label="Filter pool by domain">
+      <button
+        type="button"
+        class="pool-domain-chip"
+        [class.active]="poolDomainFilter() === 'All'"
+        (click)="poolDomainFilter.set('All')"
+      >All</button>
+      @for (domain of allDomains; track domain) {
+        <button
+          type="button"
+          class="pool-domain-chip"
+          [class]="'pool-domain-chip--' + domain.toLowerCase()"
+          [class.active]="poolDomainFilter() === domain"
+          (click)="poolDomainFilter.set(domain)"
+        >{{ domain }}</button>
       }
     </div>
+
+    <p class="pool-count">{{ mainDeckPool().length }} card{{ mainDeckPool().length !== 1 ? 's' : '' }} available</p>
+
+    @if (poolView() === 'grid') {
+      <div class="card-tile-grid card-pool-grid">
+        @for (card of mainDeckPool(); track card.id) {
+          <div class="pool-tile" [class.in-deck]="cardQuantity(card.id) > 0">
+            <button type="button" class="pool-detail-btn" (click)="detailCard.set(card)" [attr.aria-label]="'View details for ' + card.name">
+              <app-riftbound-card [card]="card" [compact]="true" />
+            </button>
+            <div class="stepper">
+              <button type="button" (click)="removeCard(card.id)" [disabled]="cardQuantity(card.id) === 0">−</button>
+              <span>{{ cardQuantity(card.id) }}</span>
+              <button type="button" (click)="addCard(card)" [disabled]="!canAddCard(card.id)">+</button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-state">No cards match those filters.</p>
+        }
+      </div>
+    } @else {
+      <div class="pool-list">
+        @for (card of mainDeckPool(); track card.id) {
+          <div class="pool-list-row" [class.in-deck]="cardQuantity(card.id) > 0">
+            <span class="pool-list-cost">{{ card.cost }}</span>
+            <span
+              class="pool-list-dot"
+              [class]="'pool-list-dot--' + (card.domain?.[0]?.toLowerCase() ?? 'colorless')"
+              [attr.aria-label]="card.domain?.[0] ?? 'Colorless'"
+            ></span>
+            <button type="button" class="pool-list-name" (click)="detailCard.set(card)">{{ card.name }}</button>
+            <span class="pool-list-type">{{ card.type }}</span>
+            <div class="deck-row-stepper">
+              <button type="button" (click)="removeCard(card.id)" [disabled]="cardQuantity(card.id) === 0">−</button>
+              <span>{{ cardQuantity(card.id) }}</span>
+              <button type="button" (click)="addCard(card)" [disabled]="!canAddCard(card.id)">+</button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty-state">No cards match those filters.</p>
+        }
+      </div>
+    }
   </section>
 </div>
 
-  <aside class="builder-sidebar" aria-label="Selected legend, mana curve, and deck list">
+  <aside class="builder-sidebar" aria-label="Legend, progress, and deck list">
     @if (selectedLegend(); as legend) {
       <div class="sidebar-legend">
         <app-riftbound-card [card]="legend" [hideText]="true" />
@@ -199,8 +304,38 @@
       </div>
     }
 
+    <!-- Deck progress bars -->
+    <div class="build-progress">
+      <div class="prog-row">
+        <span class="prog-label">Main deck</span>
+        <div class="prog-track">
+          <div class="prog-fill" [class.prog-fill--full]="mainDeckCount() >= rules().mainDeckSize" [style.width.%]="mainDeckPct()"></div>
+        </div>
+        <span class="prog-count">{{ mainDeckCount() }}/{{ rules().mainDeckSize }}</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">Runes</span>
+        <div class="prog-track">
+          <div class="prog-fill" [class.prog-fill--full]="runeTotal() >= rules().runeDeckSize" [style.width.%]="runePct()"></div>
+        </div>
+        <span class="prog-count">{{ runeTotal() }}/{{ rules().runeDeckSize }}</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">Battlefields</span>
+        <div class="prog-track">
+          <div class="prog-fill" [class.prog-fill--full]="battlefieldIds().length >= rules().battlefieldCount" [style.width.%]="battlefieldPct()"></div>
+        </div>
+        <span class="prog-count">{{ battlefieldIds().length }}/{{ rules().battlefieldCount }}</span>
+      </div>
+    </div>
+
     <div class="mana-curve">
-      <h3>Mana curve</h3>
+      <div class="mana-curve-header">
+        <h3>Mana curve</h3>
+        @if (avgManaCost() !== null) {
+          <span class="avg-mana">avg {{ avgManaCost() }}</span>
+        }
+      </div>
       <ngx-charts-bar-vertical
         class="mana-curve-chart"
         [view]="[248, 120]"
@@ -215,20 +350,57 @@
     </div>
 
     <div class="sidebar-deck-list">
-      <h3>Your deck ({{ mainDeckCount() }}/{{ rules().mainDeckSize }})</h3>
+      <div class="section-heading">
+        <h3>Your deck ({{ mainDeckCount() }}/{{ rules().mainDeckSize }})</h3>
+        @if (mainDeckCount() > 0 || legendId()) {
+          <button
+            type="button"
+            class="danger-link-btn"
+            [class.danger-link-btn--confirming]="clearConfirming()"
+            (click)="requestClear()"
+            [title]="clearConfirming() ? 'Click again to confirm' : 'Clear all deck selections'"
+          >{{ clearConfirming() ? 'Sure? ✕' : 'Clear' }}</button>
+        }
+      </div>
+
+      @if (mainDeckCount() > 0) {
+        <div class="type-breakdown">
+          @if (typeBreakdown().Unit > 0) {
+            <span class="type-chip type-chip--unit">{{ typeBreakdown().Unit }} Unit{{ typeBreakdown().Unit !== 1 ? 's' : '' }}</span>
+          }
+          @if (typeBreakdown().Spell > 0) {
+            <span class="type-chip type-chip--spell">{{ typeBreakdown().Spell }} Spell{{ typeBreakdown().Spell !== 1 ? 's' : '' }}</span>
+          }
+          @if (typeBreakdown().Gear > 0) {
+            <span class="type-chip type-chip--gear">{{ typeBreakdown().Gear }} Gear</span>
+          }
+        </div>
+      }
+
       <div class="deck-row-list">
-        @for (row of mainDeckCards(); track row.card.id) {
-          <div class="deck-row">
-            <span class="deck-row-cost">{{ row.card.cost }}</span>
-            <span class="deck-row-name">{{ row.card.name }}</span>
-            <div class="deck-row-stepper">
-              <button type="button" (click)="removeCard(row.card.id)">−</button>
-              <span>{{ row.quantity }}</span>
-              <button type="button" (click)="addCard(row.card)" [disabled]="!canAddCard(row.card.id)">+</button>
-            </div>
-          </div>
-        } @empty {
+        @if (mainDeckCount() === 0) {
           <p class="empty-state">No cards added yet.</p>
+        } @else {
+          @for (typeName of deckTypeGroups; track typeName) {
+            @let typeRows = mainDeckCardsByType()[$any(typeName)];
+            @if (typeRows.length > 0) {
+              <p class="deck-type-header">
+                {{ typeName === 'Gear' ? 'Gear' : typeName + 's' }}
+                <span class="deck-type-count">{{ typeBreakdown()[$any(typeName)] }}</span>
+              </p>
+              @for (row of typeRows; track row.card.id) {
+                <div class="deck-row">
+                  <span class="deck-row-cost">{{ row.card.cost }}</span>
+                  <span class="deck-row-name">{{ row.card.name }}</span>
+                  <div class="deck-row-stepper">
+                    <button type="button" (click)="removeCard(row.card.id)">−</button>
+                    <span>{{ row.quantity }}</span>
+                    <button type="button" (click)="addCard(row.card)" [disabled]="!canAddCard(row.card.id)">+</button>
+                  </div>
+                </div>
+              }
+            }
+          }
         }
       </div>
     </div>
@@ -260,4 +432,16 @@
 
 @if (showExport()) {
   <app-export [deckName]="deckName()" [sections]="exportSections()" (closed)="closeExport()" />
+}
+
+@if (detailCard()) {
+  <app-card-detail-modal
+    [card]="detailCard()!"
+    [showDeckControls]="true"
+    [quantity]="cardQuantity(detailCard()!.id)"
+    [canAdd]="canAddCard(detailCard()!.id)"
+    (addClicked)="addCard(detailCard()!)"
+    (removeClicked)="removeCard(detailCard()!.id)"
+    (closed)="detailCard.set(null)"
+  />
 }

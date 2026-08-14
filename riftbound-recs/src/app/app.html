@@ -1,11 +1,22 @@
 <div class="page-shell">
   <nav class="top-nav" aria-label="Primary">
     <a class="brand" routerLink="/">Riftbound Recs</a>
-    <div class="nav-links">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      <a routerLink="/library" routerLinkActive="active">Library</a>
-      <a routerLink="/deck-builder" routerLinkActive="active">Deck Builder</a>
+    <div class="nav-links" [class.nav-links--open]="menuOpen()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen.set(false)">Home</a>
+      <a routerLink="/library" routerLinkActive="active" (click)="menuOpen.set(false)">Library</a>
+      <a routerLink="/deck-builder" routerLinkActive="active" (click)="menuOpen.set(false)">Deck Builder</a>
     </div>
+    <button
+      type="button"
+      class="nav-hamburger"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Toggle navigation menu"
+    >
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+    </button>
   </nav>
 
   <main>
